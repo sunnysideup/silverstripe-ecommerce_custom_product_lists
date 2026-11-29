@@ -2,6 +2,8 @@
 
 namespace Sunnysideup\EcommerceCustomProductLists\Model;
 
+use SilverStripe\ORM\ManyManyList;
+use SilverStripe\ORM\HasManyList;
 use Override;
 use SilverStripe\Forms\Validation\RequiredFieldsValidator;
 use SilverStripe\Model\List\SS_List;
@@ -50,13 +52,13 @@ use Sunnysideup\EcommerceCustomProductLists\Pages\CustomListPage;
  * @property string $InternalItemCodeListCustom
  * @property bool $KeepAddingFromCategories
  * @property bool $KeepAddingFromCustomProductListsToAdd
- * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\Ecommerce\Pages\Product[] ProductsToAdd()
- * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\Ecommerce\Pages\Product[] ProductsToDelete()
- * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\Ecommerce\Pages\ProductGroup[] CategoriesToAdd()
- * @method \SilverStripe\ORM\ManyManyList|CustomProductList[] CustomProductListsToAdd()
- * @method \SilverStripe\ORM\ManyManyList|CustomProductListAction[] CustomProductListActions()
- * @method \SilverStripe\ORM\ManyManyList|CustomProductListAction[] CustomProductListAddedTo()
- * @method \SilverStripe\ORM\HasManyList|CustomProductListChange[] Changes()
+ * @method ManyManyList|Product[] ProductsToAdd()
+ * @method ManyManyList|Product[] ProductsToDelete()
+ * @method ManyManyList|ProductGroup[] CategoriesToAdd()
+ * @method ManyManyList|CustomProductList[] CustomProductListsToAdd()
+ * @method ManyManyList|CustomProductListAction[] CustomProductListActions()
+ * @method ManyManyList|CustomProductListAction[] CustomProductListAddedTo()
+ * @method HasManyList|CustomProductListChange[] Changes()
  */
 class CustomProductList extends DataObject
 {
@@ -236,17 +238,17 @@ class CustomProductList extends DataObject
 
         $fields->addFieldToTab(
             'Root',
-            new Tab('AddProducts', _t('CustomProductList.PRODUCTS_TO_ADD', 'Add Products')),
+            Tab::create('AddProducts', _t('CustomProductList.PRODUCTS_TO_ADD', 'Add Products')),
             'Actions'
         );
         $fields->addFieldToTab(
             'Root',
-            new Tab('MustAlsoBeInOtherLists', _t('CustomProductList.MUST_ALSO_BE_IN_OTHER_LISTS', 'Must also be present in')),
+            Tab::create('MustAlsoBeInOtherLists', _t('CustomProductList.MUST_ALSO_BE_IN_OTHER_LISTS', 'Must also be present in')),
             'Actions'
         );
         $fields->addFieldToTab(
             'Root',
-            new Tab('Remove', _t('CustomProductList.PRODUCTS_TO_REMOVE', 'Remove Products')),
+            Tab::create('Remove', _t('CustomProductList.PRODUCTS_TO_REMOVE', 'Remove Products')),
             'Actions'
         );
 
@@ -275,7 +277,7 @@ class CustomProductList extends DataObject
                 if ($ac) {
                     $ac->setSearchFields(['Title']);
                     $ac->setResultsFormat('$Title');
-                    $ac->setSearchList(CustomProductList::get()->exclude('ID', $this->ID));
+                    $ac->setSearchList(CustomProductList::get()->exclude(['ID' => $this->ID]));
                 }
             }
         }
@@ -304,8 +306,7 @@ class CustomProductList extends DataObject
             'Products to be shown',
             $this->Products(),
             GridFieldBasicPageRelationConfigNoAddExisting::create()
-                ->addComponent(new GridFieldExportWithCustomFileNameButton('buttons-before-right')
-                    ->setFileNameTemplate($this->Title . '-export-{now}.csv'))
+                ->addComponent(GridFieldExportWithCustomFileNameButton::create('buttons-before-right')->setFileNameTemplate($this->Title . '-export-{now}.csv'))
                 ->removeComponentsByType(GridFieldDeleteAction::class)
         );
         $currentProductsField->setDescription('Calculated products, based on the list of included product codes (see Main Tab).');
@@ -518,7 +519,7 @@ class CustomProductList extends DataObject
     private function reuseScaffoldedField(FieldList $fields, string $name, string $description): ?FormField
     {
         $field = $fields->dataFieldByName($name);
-        if (! $field) {
+        if (!$field instanceof FormField) {
             return null;
         }
         $field
@@ -733,7 +734,7 @@ class CustomProductList extends DataObject
      * CustomProductList relations, so the two "add" and two "must also be in"
      * relations can all be gathered the same way.
      *
-     * @param \SilverStripe\Model\List\SS_List<ProductGroup|CustomProductList> $relation
+     * @param SS_List<ProductGroup|CustomProductList> $relation
      *
      * @return string[]
      */
@@ -796,7 +797,7 @@ class CustomProductList extends DataObject
     /**
      * Queue a change entry per item of a ProductGroup / CustomProductList relation.
      *
-     * @param \SilverStripe\Model\List\SS_List<ProductGroup|CustomProductList> $relation
+     * @param SS_List<ProductGroup|CustomProductList> $relation
      */
     private function queueRelationChanges(SS_List $relation, string $type, string $descriptionFormat): void
     {
@@ -815,7 +816,7 @@ class CustomProductList extends DataObject
     /**
      * Queue a change entry per product of a Product relation.
      *
-     * @param \SilverStripe\Model\List\SS_List<Product> $products
+     * @param SS_List<Product> $products
      */
     private function queueProductChanges(SS_List $products, string $type, string $descriptionFormat): void
     {

@@ -1,6 +1,7 @@
 <?php
 
 namespace Sunnysideup\EcommerceCustomProductLists\Pages;
+use Sunnysideup\Ecommerce\Pages\ProductGroupSearchPage;
 use SilverStripe\Core\Config\Config;
 use Sunnysideup\Ecommerce\Pages\ProductGroupController;
 use Sunnysideup\EcommerceCustomProductLists\Model\CustomProductList;
@@ -8,9 +9,9 @@ use Sunnysideup\EcommerceCustomProductLists\Model\CustomProductList;
 /**
  * Class \Sunnysideup\Ecommerce\Pages\ProductGroupSearchPageController
  *
- * @property \Sunnysideup\Ecommerce\Pages\ProductGroupSearchPage $dataRecord
- * @method \Sunnysideup\Ecommerce\Pages\ProductGroupSearchPage data()
- * @mixin \Sunnysideup\Ecommerce\Pages\ProductGroupSearchPage
+ * @property ProductGroupSearchPage $dataRecord
+ * @method ProductGroupSearchPage data()
+ * @mixin ProductGroupSearchPage
  */
 class CustomListPageController extends ProductGroupController
 {

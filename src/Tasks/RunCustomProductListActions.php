@@ -8,8 +8,6 @@ use Symfony\Component\Console\Command\Command;
 use SilverStripe\Dev\BuildTask;
 use Sunnysideup\EcommerceCustomProductLists\Model\CustomProductListAction;
 
-use Symfony\Component\Console\Input\InputOption;
-
 class RunCustomProductListActions extends BuildTask
 {
     protected string $title = 'Run Custom Product List actions.';
@@ -20,9 +18,7 @@ class RunCustomProductListActions extends BuildTask
 
     public function getOptions(): array
     {
-        return [
-            new InputOption('verbose', 'v', InputOption::VALUE_NONE, 'Show verbose output'),
-        ];
+        return [];
     }
 
     protected function execute(InputInterface $input, PolyOutput $output): int
