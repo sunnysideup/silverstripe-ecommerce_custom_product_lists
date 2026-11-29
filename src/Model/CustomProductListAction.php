@@ -2,6 +2,8 @@
 
 namespace Sunnysideup\EcommerceCustomProductLists\Model;
 
+use InvalidArgumentException;
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\CheckboxSetField;
@@ -10,7 +12,6 @@ use SilverStripe\Forms\HeaderField;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\NumericField;
 use SilverStripe\Forms\ReadonlyField;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBBoolean;
@@ -30,7 +31,7 @@ use SilverStripe\ORM\FieldType\DBField;
  * @property bool $Started
  * @property string $StopDateTime
  * @property bool $Stopped
- * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\EcommerceCustomProductLists\Model\CustomProductList[] CustomProductLists()
+ * @method \SilverStripe\ORM\ManyManyList|CustomProductList[] CustomProductLists()
  */
 class CustomProductListAction extends DataObject
 {
@@ -207,18 +208,19 @@ class CustomProductListAction extends DataObject
 
     public function runToStart(): bool
     {
-        user_error('You must implement runToStart in ' . __CLASS__, E_USER_ERROR);
+        throw new InvalidArgumentException('You must implement runToStart in ' . self::class);
         return false;
     }
 
     public function runToEnd(): bool
     {
-        user_error('You must implement runToEnd in ' . __CLASS__, E_USER_ERROR);
+        throw new InvalidArgumentException('You must implement runToEnd in ' . self::class);
         return false;
     }
+
     public function repeatablyRun(): bool
     {
-        user_error('You must implement repeatablyRun in ' . __CLASS__, E_USER_ERROR);
+        throw new InvalidArgumentException('You must implement repeatablyRun in ' . self::class);
         return false;
     }
 
@@ -248,10 +250,7 @@ class CustomProductListAction extends DataObject
         if ($this->Stopped) {
             return false;
         }
-        if ($this->getIsInPast()) {
-            return true;
-        }
-        return false;
+        return $this->getIsInPast();
     }
 
     public function getCMSFields()

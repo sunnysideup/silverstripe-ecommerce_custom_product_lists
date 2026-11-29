@@ -9,6 +9,7 @@ use SilverStripe\Control\HTTPRequest;
 class GridFieldExportWithCustomFileNameButton extends GridFieldExportButton
 {
     protected const string DEFAULT_FILE_NAME_TEMPLATE = "export-{now}.csv";
+
     protected $fileNameTemplate = self::DEFAULT_FILE_NAME_TEMPLATE;
 
     /**

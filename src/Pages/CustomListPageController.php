@@ -24,12 +24,14 @@ class CustomListPageController extends ProductGroupController
     ];
 
     protected mixed $customList = null;
+
     protected ?string $customTitle = null;
 
     public function show()
     {
         return $this->index();
     }
+
     public function ResetPreferencesLink($action = null): string
     {
         return (string) $this->data()?->Link();
@@ -103,6 +105,7 @@ class CustomListPageController extends ProductGroupController
         }
         return parent::getTitle();
     }
+
     public function HasManyProducts(): bool
     {
         return $this->getFinalProductList()?->getProducts()?->count() > 3;

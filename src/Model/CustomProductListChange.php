@@ -24,7 +24,7 @@ use SilverStripe\ORM\DataObject;
  * @property string $Description
  * @property int    $Occurrences
  * @property int    $CustomProductListID
- * @method \Sunnysideup\EcommerceCustomProductLists\Model\CustomProductList CustomProductList()
+ * @method CustomProductList CustomProductList()
  */
 class CustomProductListChange extends DataObject
 {

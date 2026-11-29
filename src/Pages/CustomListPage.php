@@ -2,7 +2,6 @@
 
 namespace Sunnysideup\EcommerceCustomProductLists\Pages;
 
-use SilverStripe\CMS\Model\SiteTree;
 use Sunnysideup\Ecommerce\Pages\ProductGroup;
 
 /**
@@ -22,7 +21,9 @@ class CustomListPage extends ProductGroup
     private static $table_name = 'CustomListPage';
 
     private static $description = 'This page provides a holder to show custom lists.';
+
     private static $icon = 'sunnysideup/ecommerce_custom_product_lists:client/images/CustomListPage-file.svg';
+
     private static $singular_name = 'Product Custom Lists Page';
 
     private static $plural_name = 'Product Custom Lists Pages';
@@ -36,6 +37,7 @@ class CustomListPage extends ProductGroup
     {
         return _t('CustomListPage.PLURALNAME', 'Product Custom Lists Pages');
     }
+
     private static $allowed_children = 'none';
 
     private static $default_child = null;
@@ -96,7 +98,8 @@ class CustomListPage extends ProductGroup
     {
         if ($action) {
             return parent::Link($action);
-        } elseif ($this->customList) {
+        }
+        if ($this->customList) {
             return parent::Link('show/' . $this->customList->URLSegment . '/' . $this->customList->ID);
         }
         return parent::Link();

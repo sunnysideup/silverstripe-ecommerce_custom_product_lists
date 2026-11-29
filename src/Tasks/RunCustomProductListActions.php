@@ -2,19 +2,22 @@
 
 namespace Sunnysideup\EcommerceCustomProductLists\Tasks;
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DB;
 use Sunnysideup\EcommerceCustomProductLists\Model\CustomProductListAction;
 
 class RunCustomProductListActions extends BuildTask
 {
-    protected $title = 'Run Custom Product List actions.';
+    protected string $title = 'Run Custom Product List actions.';
 
-    protected $description = 'Goes throught all the product custom lists actions and, if they are current, runs them.';
+    protected static string $description = 'Goes throught all the product custom lists actions and, if they are current, runs them.';
 
     protected $verbose = true;
 
-    private static $segment = 'run-custom-product-list-actions';
+    protected static string $commandName = 'run-custom-product-list-actions';
 
     public function setVerbose(bool $b)
     {
@@ -25,7 +28,7 @@ class RunCustomProductListActions extends BuildTask
 
     protected array $messages = [];
 
-    public function run($request)
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         $lists = [
             'Start Actions' => CustomProductListAction::get_current_actions_to_start(),
@@ -44,6 +47,7 @@ class RunCustomProductListActions extends BuildTask
         if (! $this->verbose) {
             return $this->messages;
         }
+        return Command::SUCCESS;
     }
 
     protected function outputMessage(string $message)

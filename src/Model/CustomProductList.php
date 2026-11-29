@@ -2,9 +2,10 @@
 
 namespace Sunnysideup\EcommerceCustomProductLists\Model;
 
+use SilverStripe\Forms\Validation\RequiredFieldsValidator;
+use SilverStripe\Model\List\SS_List;
 use SilverStripe\CMS\Forms\SiteTreeURLSegmentField;
 use SilverStripe\Core\Config\Config;
-use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\CheckboxSetField;
 use SilverStripe\Forms\FieldList;
@@ -13,17 +14,14 @@ use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\Forms\GridField\GridFieldAddExistingAutocompleter;
 use SilverStripe\Forms\GridField\GridFieldConfig_RecordViewer;
 use SilverStripe\Forms\GridField\GridFieldDeleteAction;
-use SilverStripe\Forms\GridField\GridFieldExportButton;
 use SilverStripe\Forms\HeaderField;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\ReadonlyField;
-use SilverStripe\Forms\RequiredFields;
 use SilverStripe\Forms\Tab;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBBoolean;
 use SilverStripe\ORM\FieldType\DBHTMLText;
-use SilverStripe\ORM\SS_List;
 use SilverStripe\View\Parsers\URLSegmentFilter;
 use Sunnysideup\CmsEditLinkField\Api\CMSEditLinkAPI;
 use Sunnysideup\Ecommerce\Config\EcommerceConfig;
@@ -54,10 +52,10 @@ use Sunnysideup\EcommerceCustomProductLists\Pages\CustomListPage;
  * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\Ecommerce\Pages\Product[] ProductsToAdd()
  * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\Ecommerce\Pages\Product[] ProductsToDelete()
  * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\Ecommerce\Pages\ProductGroup[] CategoriesToAdd()
- * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\EcommerceCustomProductLists\Model\CustomProductList[] CustomProductListsToAdd()
- * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\EcommerceCustomProductLists\Model\CustomProductListAction[] CustomProductListActions()
- * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\EcommerceCustomProductLists\Model\CustomProductListAction[] CustomProductListAddedTo()
- * @method \SilverStripe\ORM\HasManyList|\Sunnysideup\EcommerceCustomProductLists\Model\CustomProductListChange[] Changes()
+ * @method \SilverStripe\ORM\ManyManyList|CustomProductList[] CustomProductListsToAdd()
+ * @method \SilverStripe\ORM\ManyManyList|CustomProductListAction[] CustomProductListActions()
+ * @method \SilverStripe\ORM\ManyManyList|CustomProductListAction[] CustomProductListAddedTo()
+ * @method \SilverStripe\ORM\HasManyList|CustomProductListChange[] Changes()
  */
 class CustomProductList extends DataObject
 {
@@ -69,6 +67,7 @@ class CustomProductList extends DataObject
      * @var string
      */
     private static string $separator = ',';
+
     private static string $separator_name = 'comma';
 
     /**
@@ -78,7 +77,9 @@ class CustomProductList extends DataObject
      * @var string
      */
     private static string $separator_alternative = ';';
+
     private static string $definition_of_recently_edited = '-6 months';
+
     private static array $scaffold_cms_fields_settings = [
         'includeRelations' => false,
     ];
@@ -300,7 +301,7 @@ class CustomProductList extends DataObject
             'Products to be shown',
             $this->Products(),
             GridFieldBasicPageRelationConfigNoAddExisting::create()
-                ->addComponent((new GridFieldExportWithCustomFileNameButton('buttons-before-right'))
+                ->addComponent(new GridFieldExportWithCustomFileNameButton('buttons-before-right')
                     ->setFileNameTemplate($this->Title . '-export-{now}.csv'))
                 ->removeComponentsByType(GridFieldDeleteAction::class)
         );
@@ -360,7 +361,7 @@ class CustomProductList extends DataObject
                     CheckboxSetField::create(
                         'ProductsToDelete',
                         'Products to Remove',
-                        $this->Products()->sort('Title')->map('ID', 'FullName')->toArray()
+                        $this->Products()->sort(['Title' => 'ASC'])->map('ID', 'FullName')->toArray()
                     )->setDescription('Use this field to remove products. They will be removed again from this list after they have been removed from the master list.'),
                 ]
             );
@@ -528,7 +529,7 @@ class CustomProductList extends DataObject
 
     public function getCMSValidator()
     {
-        return RequiredFields::create('Title');
+        return RequiredFieldsValidator::create('Title');
     }
 
     public function populateDefaults()
@@ -547,7 +548,7 @@ class CustomProductList extends DataObject
     public function getProductsAsInternalItemsArray(): array
     {
         $sep = (string) $this->config()->get('separator');
-        $codes = array_map('trim', explode($sep, (string) $this->InternalItemCodeList));
+        $codes = array_map(trim(...), explode($sep, (string) $this->InternalItemCodeList));
 
         return array_values(array_filter($codes, static fn ($code): bool => $code !== ''));
     }
@@ -611,7 +612,7 @@ class CustomProductList extends DataObject
         }
 
         // If there is no URLSegment set, generate one from Title
-        $defaultSegment = 'custom-list-' . ($this->ID ?: rand(10000, 99999));
+        $defaultSegment = 'custom-list-' . ($this->ID ?: random_int(10000, 99999));
         if ((! $this->hasURLSegment() || $this->URLSegment === $defaultSegment) && $this->Title) {
             $this->URLSegment = $this->generateURLSegment($this->Title);
         } elseif ($this->isChanged('URLSegment', 2)) {
@@ -628,7 +629,7 @@ class CustomProductList extends DataObject
 
     private function hasURLSegment(): bool
     {
-        return $this->URLSegment !== false && $this->URLSegment !== null && $this->URLSegment !== '';
+        return !in_array($this->URLSegment, [false, null, ''], true);
     }
 
     public function generateURLSegment($title): string
@@ -727,7 +728,7 @@ class CustomProductList extends DataObject
      * CustomProductList relations, so the two "add" and two "must also be in"
      * relations can all be gathered the same way.
      *
-     * @param SS_List<ProductGroup|CustomProductList> $relation
+     * @param \SilverStripe\Model\List\SS_List<ProductGroup|CustomProductList> $relation
      *
      * @return string[]
      */
@@ -789,7 +790,7 @@ class CustomProductList extends DataObject
     /**
      * Queue a change entry per item of a ProductGroup / CustomProductList relation.
      *
-     * @param SS_List<ProductGroup|CustomProductList> $relation
+     * @param \SilverStripe\Model\List\SS_List<ProductGroup|CustomProductList> $relation
      */
     private function queueRelationChanges(SS_List $relation, string $type, string $descriptionFormat): void
     {
@@ -808,7 +809,7 @@ class CustomProductList extends DataObject
     /**
      * Queue a change entry per product of a Product relation.
      *
-     * @param SS_List<Product> $products
+     * @param \SilverStripe\Model\List\SS_List<Product> $products
      */
     private function queueProductChanges(SS_List $products, string $type, string $descriptionFormat): void
     {
@@ -830,7 +831,7 @@ class CustomProductList extends DataObject
     private function queueManualCodeChanges(string $internalItemIDs): void
     {
         $sep = (string) $this->config()->get('separator');
-        foreach (array_filter(array_map('trim', explode($sep, $internalItemIDs))) as $code) {
+        foreach (array_filter(array_map(trim(...), explode($sep, $internalItemIDs))) as $code) {
             $this->queueChange('add-code', 'add-code-' . $code, sprintf('Manually added code "%s"', $code));
         }
     }
@@ -1125,7 +1126,7 @@ class CustomProductList extends DataObject
             }
         }
         $page = $this->MyDisplayPage();
-        if ($page) {
+        if ($page instanceof CustomListPage) {
             $page->setCustomList($this);
 
             return $page->Link();
