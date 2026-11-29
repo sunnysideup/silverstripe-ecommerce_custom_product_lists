@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\EcommerceCustomProductLists\Model;
 
+use InvalidArgumentException;
 use Override;
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\ORM\ManyManyList;
@@ -210,19 +211,19 @@ class CustomProductListAction extends DataObject
 
     public function runToStart(): bool
     {
-        user_error('You must implement runToStart in ' . self::class, E_USER_ERROR);
+        throw new InvalidArgumentException('You must implement runToStart in ' . self::class);
         return false;
     }
 
     public function runToEnd(): bool
     {
-        user_error('You must implement runToEnd in ' . self::class, E_USER_ERROR);
+        throw new InvalidArgumentException('You must implement runToEnd in ' . self::class);
         return false;
     }
 
     public function repeatablyRun(): bool
     {
-        user_error('You must implement repeatablyRun in ' . self::class, E_USER_ERROR);
+        throw new InvalidArgumentException('You must implement repeatablyRun in ' . self::class);
         return false;
     }
 

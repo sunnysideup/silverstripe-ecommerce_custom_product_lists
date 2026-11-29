@@ -2,11 +2,10 @@
 
 namespace Sunnysideup\EcommerceCustomProductLists\Tasks;
 
+use SilverStripe\PolyExecution\PolyOutput;
 use Symfony\Component\Console\Input\InputInterface;
-use SilverStripe\Console\PolyOutput;
 use Symfony\Component\Console\Command\Command;
 use SilverStripe\Dev\BuildTask;
-use SilverStripe\ORM\DB;
 use Sunnysideup\EcommerceCustomProductLists\Model\CustomProductListAction;
 
 use Symfony\Component\Console\Input\InputOption;

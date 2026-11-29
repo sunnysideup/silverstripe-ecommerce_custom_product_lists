@@ -304,7 +304,7 @@ class CustomProductList extends DataObject
             'Products to be shown',
             $this->Products(),
             GridFieldBasicPageRelationConfigNoAddExisting::create()
-                ->addComponent((new GridFieldExportWithCustomFileNameButton('buttons-before-right'))
+                ->addComponent(new GridFieldExportWithCustomFileNameButton('buttons-before-right')
                     ->setFileNameTemplate($this->Title . '-export-{now}.csv'))
                 ->removeComponentsByType(GridFieldDeleteAction::class)
         );
