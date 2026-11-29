@@ -2,27 +2,33 @@
 
 namespace Sunnysideup\EcommerceCustomProductLists\Pages;
 
+use SilverStripe\Assets\AssetControlExtension;
+use SilverStripe\Assets\Shortcodes\FileLinkTracking;
+use SilverStripe\CMS\Model\SiteTreeLinkTracking;
+use SilverStripe\Versioned\RecursivePublishable;
+use SilverStripe\Versioned\VersionedStateExtension;
+use Sunnysideup\YesNoAnyFilter\FixBooleanSearchAsExtension;
 use Sunnysideup\Ecommerce\Pages\ProductGroup;
 
 /**
  * Class \Sunnysideup\EcommerceCustomProductLists\Pages\CustomListPage
  *
- * @mixin \SilverStripe\Assets\AssetControlExtension
- * @mixin \SilverStripe\Assets\Shortcodes\FileLinkTracking
- * @mixin \SilverStripe\CMS\Model\SiteTreeLinkTracking
- * @mixin \SilverStripe\Versioned\RecursivePublishable
- * @mixin \SilverStripe\Versioned\VersionedStateExtension
+ * @mixin AssetControlExtension
+ * @mixin FileLinkTracking
+ * @mixin SiteTreeLinkTracking
+ * @mixin RecursivePublishable
+ * @mixin VersionedStateExtension
  * @mixin \Sunnysideup\AutomatedContentManagement\Extensions\DataObjectExtensionForLLM
  * @mixin \Sunnysideup\SimpleTemplateCaching\Extensions\DataObjectExtension
- * @mixin \Sunnysideup\YesNoAnyFilter\FixBooleanSearchAsExtension
+ * @mixin FixBooleanSearchAsExtension
  */
 class CustomListPage extends ProductGroup
 {
     private static $table_name = 'CustomListPage';
 
-    private static $description = 'This page provides a holder to show custom lists.';
+    private static $class_description = 'This page provides a holder to show custom lists.';
 
-    private static $icon = 'sunnysideup/ecommerce_custom_product_lists:client/images/CustomListPage-file.svg';
+    private static $cms_icon = 'sunnysideup/ecommerce_custom_product_lists:client/images/CustomListPage-file.svg';
 
     private static $singular_name = 'Product Custom Lists Page';
 
@@ -33,7 +39,7 @@ class CustomListPage extends ProductGroup
         return _t('CustomListPage.SINGULARNAME', 'Product Custom Lists Page');
     }
 
-    public function i18n_plural_name()
+    public function plural_name()
     {
         return _t('CustomListPage.PLURALNAME', 'Product Custom Lists Pages');
     }

@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\EcommerceCustomProductLists\Model;
 
+use SilverStripe\Core\Validation\ValidationResult;
 use InvalidArgumentException;
 use Override;
 use SilverStripe\Model\List\ArrayList;
@@ -396,7 +397,7 @@ class CustomProductListAction extends DataObject
     }
 
     #[Override]
-    public function validate()
+    public function validate(): ValidationResult
     {
         $result = parent::validate();
         if (! $this->isReadyToBeActioned()) {
